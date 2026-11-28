@@ -1,6 +1,12 @@
-from django.shortcuts import get_object_or_404, render
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
 
+from .forms import RecipeForm
 from .models import Category, Recipe
+
+# from django.shortcuts import get_object_or_404, render
+
+# from .models import Category, Recipe
 
 
 def home(request):
@@ -27,3 +33,36 @@ def category_detail(request, slug):
 def recipe_detail(request, pk):
     recipe = get_object_or_404(Recipe, pk=pk)
     return render(request, "recipes/recipe_detail.html", {"recipe": recipe})
+
+def recipe_create(request):
+    if request.method == "POST":
+        form = RecipeForm(request.POST)
+        if form.is_valid():
+            recipe = form.save()
+            messages.success(request, f"“{recipe.title}” was added.")
+            return redirect(recipe)
+    else:
+        form = RecipeForm()
+    return render(request, "recipes/recipe_form.html", {"form": form, "heading": "Add a recipe"})
+
+
+def recipe_update(request, pk):
+    recipe = get_object_or_404(Recipe, pk=pk)
+    if request.method == "POST":
+        form = RecipeForm(request.POST, instance=recipe)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"“{recipe.title}” was updated.")
+            return redirect(recipe)
+    else:
+        form = RecipeForm(instance=recipe)
+    return render(request, "recipes/recipe_form.html", {"form": form, "heading": f"Edit {recipe.title}"})
+
+
+def recipe_delete(request, pk):
+    recipe = get_object_or_404(Recipe, pk=pk)
+    if request.method == "POST":
+        recipe.delete()
+        messages.success(request, f"“{recipe.title}” was deleted.")
+        return redirect("recipes:recipe_list")
+    return render(request, "recipes/recipe_confirm_delete.html", {"recipe": recipe})
