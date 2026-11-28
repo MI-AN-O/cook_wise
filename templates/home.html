@@ -4,7 +4,8 @@
 {% block title %}CookWise - Home{% endblock %}
 
 {% block content %}
-    {% for slug, category in categories.items %}
+    {% for category in categories %}
+    {% comment %} {% for slug, category in categories.items %} {% endcomment %}
         <section class="category" style="background-image: url('{% static 'images/' %}{{ category.image }}');">
             <h2>{{ category.name }}</h2>
             <p>{{ category.tagline }}</p>
