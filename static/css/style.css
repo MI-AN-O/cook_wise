@@ -58,3 +58,15 @@ footer
     opacity: 0.5;
     font-size: 15px;
 }
+
+.recipe
+{
+    border-bottom: 1px solid #ccc;
+    padding: 1rem 0;
+}
+
+.meta
+{
+    color: #aaa;
+    font-size: 14px;
+}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}CookWise - {{ title }}{% endblock %}
+
+{% block content %}
+    <h2>{{ title }}</h2>
+    {% if tagline %}<p>{{ tagline }}</p>{% endif %}
+
+    {% for recipe in recipes %}
+        <article class="recipe">
+            <h3><a href="{{ recipe.get_absolute_url }}">{{ recipe.title }}</a></h3>
+            <p class="meta">
+                {{ recipe.category }}
+                &middot; by {{ recipe.author.username|default:"CookWise team" }}
+                {% if recipe.prep_time %}&middot; {{ recipe.prep_time }} min{% endif %}
+            </p>
+        </article>
+    {% empty %}
+        <p>No recipes here yet.</p>
+    {% endfor %}
+{% endblock %}

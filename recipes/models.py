@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
 
 
 class Category(models.Model):
@@ -14,6 +15,9 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return reverse("recipes:category_detail", args=[self.slug])
 
 
 class Recipe(models.Model):
@@ -40,3 +44,6 @@ class Recipe(models.Model):
 
     def ingredient_list(self):
         return [line.strip() for line in self.ingredients.splitlines() if line.strip()]
+
+    def get_absolute_url(self):
+        return reverse("recipes:recipe_detail", args=[self.pk])
