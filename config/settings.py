@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'recipes',
-    # 'accounts',
+    'accounts',
 ]
 
 MIDDLEWARE = [
@@ -128,3 +128,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Authentication
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'recipes:home'
+LOGOUT_REDIRECT_URL = 'recipes:home'

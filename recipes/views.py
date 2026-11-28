@@ -3,6 +3,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import RecipeForm
 from .models import Category, Recipe
+from django.contrib.auth.decorators import login_required
+
 
 # from django.shortcuts import get_object_or_404, render
 
@@ -34,11 +36,54 @@ def recipe_detail(request, pk):
     recipe = get_object_or_404(Recipe, pk=pk)
     return render(request, "recipes/recipe_detail.html", {"recipe": recipe})
 
+# def recipe_create(request):
+#     if request.method == "POST":
+#         form = RecipeForm(request.POST)
+#         if form.is_valid():
+#             recipe = form.save()
+#             messages.success(request, f"“{recipe.title}” was added.")
+#             return redirect(recipe)
+#     else:
+#         form = RecipeForm()
+#     return render(request, "recipes/recipe_form.html", {"form": form, "heading": "Add a recipe"})
+
+
+# def recipe_update(request, pk):
+#     recipe = get_object_or_404(Recipe, pk=pk)
+#     if request.method == "POST":
+#         form = RecipeForm(request.POST, instance=recipe)
+#         if form.is_valid():
+#             form.save()
+#             messages.success(request, f"“{recipe.title}” was updated.")
+#             return redirect(recipe)
+#     else:
+#         form = RecipeForm(instance=recipe)
+#     return render(request, "recipes/recipe_form.html", {"form": form, "heading": f"Edit {recipe.title}"})
+
+
+# def recipe_delete(request, pk):
+#     recipe = get_object_or_404(Recipe, pk=pk)
+#     if request.method == "POST":
+#         recipe.delete()
+#         messages.success(request, f"“{recipe.title}” was deleted.")
+#         return redirect("recipes:recipe_list")
+#     return render(request, "recipes/recipe_confirm_delete.html", {"recipe": recipe})
+
+
+@login_required
+def my_recipes(request):
+    recipes = request.user.recipes.select_related("category")
+    return render(request, "recipes/recipe_list.html", {"title": "My recipes", "recipes": recipes})
+
+
+@login_required
 def recipe_create(request):
     if request.method == "POST":
         form = RecipeForm(request.POST)
         if form.is_valid():
-            recipe = form.save()
+            recipe = form.save(commit=False)
+            recipe.author = request.user
+            recipe.save()
             messages.success(request, f"“{recipe.title}” was added.")
             return redirect(recipe)
     else:
@@ -46,8 +91,10 @@ def recipe_create(request):
     return render(request, "recipes/recipe_form.html", {"form": form, "heading": "Add a recipe"})
 
 
+@login_required
 def recipe_update(request, pk):
-    recipe = get_object_or_404(Recipe, pk=pk)
+    # Only the author's own recipe is found; anyone else gets "Page not found"
+    recipe = get_object_or_404(Recipe, pk=pk, author=request.user)
     if request.method == "POST":
         form = RecipeForm(request.POST, instance=recipe)
         if form.is_valid():
@@ -59,10 +106,11 @@ def recipe_update(request, pk):
     return render(request, "recipes/recipe_form.html", {"form": form, "heading": f"Edit {recipe.title}"})
 
 
+@login_required
 def recipe_delete(request, pk):
-    recipe = get_object_or_404(Recipe, pk=pk)
+    recipe = get_object_or_404(Recipe, pk=pk, author=request.user)
     if request.method == "POST":
         recipe.delete()
         messages.success(request, f"“{recipe.title}” was deleted.")
-        return redirect("recipes:recipe_list")
+        return redirect("recipes:my_recipes")
     return render(request, "recipes/recipe_confirm_delete.html", {"recipe": recipe})

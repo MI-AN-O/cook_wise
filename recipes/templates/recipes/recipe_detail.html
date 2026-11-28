@@ -3,11 +3,7 @@
 {% block title %}CookWise - {{ recipe.title }}{% endblock %}
 
 {% block content %}
-        <p>
-            <a class="button" href="{% url 'recipes:recipe_update' recipe.pk %}">Edit</a>
-            <a class="button" href="{% url 'recipes:recipe_delete' recipe.pk %}">Delete</a>
-        </p>
-
+          
     <article class="recipe">
         <h2>{{ recipe.title }}</h2>
         <p class="meta">
@@ -25,5 +21,13 @@
 
         <h3>Instructions</h3>
         <p>{{ recipe.instructions|linebreaksbr }}</p>
+    
+           {% if user == recipe.author %}
+            <p>
+                <a class="button" href="{% url 'recipes:recipe_update' recipe.pk %}">Edit</a>
+                <a class="button" href="{% url 'recipes:recipe_delete' recipe.pk %}">Delete</a>
+            </p>
+        {% endif %}
+
     </article>
 {% endblock %}
